@@ -71,6 +71,7 @@ spec:
       labels:
         app.kubernetes.io/name: photon
     spec:
+      automountServiceAccountToken: false
       containers:
         - name: photon
           image: ${PHOTON_IMAGE}
@@ -127,9 +128,12 @@ spec:
             requests:
               cpu: 200m
               memory: 1Gi
+              ephemeral-storage: 256Mi
             limits:
               cpu: "8"
               memory: ${PHOTON_MEMORY_LIMIT}
+              # 只計日誌及容器可寫層；索引及下載暫存都在 /photon/data 的 PVC。
+              ephemeral-storage: 4Gi
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

@@ -227,6 +227,11 @@ Lucene：查詢會做大量的小型隨機讀取。RAIDZ 的隨機讀 IOPS 大�
 
 大容量池請留給它擅長的事：備份（`~/journey-backups/`）、快照與冷資料。
 
+`ephemeral-storage` 不取代 PVC。應用的請求／上限是 64Mi／1Gi，Photon 是 256Mi／4Gi，
+供容器日誌及可寫層使用；應用的 `/tmp` 是記憶體碟。部署前請依節點可用量和日誌輪替策略
+調整。若更換 Photon 映像，先確認下載暫存和解開的索引都位於 `/photon/data` 掛載點下
+（預設為 `temp/` 和 `photon_data/`），否則更新時可能超過暫存上限而被驅逐。
+
 若真的必須放在 ZFS 上，至少要替那個 dataset 調三件事，預設值對搜尋索引都是錯的：
 
 ```bash
@@ -300,5 +305,5 @@ kubectl -n $NS exec $POD -- tar czf - -C /app/data uploads > uploads-$(date +%F)
 | `livenessProbe` 用 tcpSocket | `/api/health` 會打 SQLite；資料庫暫時鎖住時拿它當 liveness 會造成無止境重啟。DB 檢查放在 readiness |
 | `readOnlyRootFilesystem: true` + `/tmp` tmpfs | 應用只需要寫 `/app/data`。tmpfs 給 sharp 解碼大圖時的暫存空間 |
 | memory limit 1Gi | sharp 重新編碼（剝除 EXIF）比純 SSR 吃記憶體，比原本的 768Mi 多留餘裕 |
-| `automountServiceAccountToken: false` | 應用不呼叫 k8s API，掛 token 只是白送一組憑證給 RCE |
+| `automountServiceAccountToken: false` | 應用與 Photon 都不呼叫 k8s API，無需自動掛載服務帳戶憑證 |
 | NetworkPolicy 出向排除 RFC1918 | 避免這個 pod 被拿來當跳板打同一台主機或區網上的其他服務（含 k3s API） |

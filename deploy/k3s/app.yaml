@@ -130,10 +130,12 @@ spec:
             requests:
               cpu: 100m
               memory: 256Mi
+              ephemeral-storage: 64Mi
             limits:
               # sharp 重新編碼圖片會吃 CPU 與記憶體，比純 SSR 需要多一點餘裕
               cpu: "2"
               memory: 1Gi
+              ephemeral-storage: 1Gi
           startupProbe:
             httpGet: { path: /api/health, port: http }
             periodSeconds: 2
